@@ -183,15 +183,16 @@ class SchemaReader
 
         $parserStash = $this->parser;
 
-        $this->parser = xml_parser_create();
-        xml_parser_set_option($this->parser, XML_OPTION_CASE_FOLDING, 0);
-        xml_set_element_handler($this->parser, [$this, 'startElement'], [$this, 'endElement']);
-        if (!xml_parse($this->parser, $xmlString)) {
+        $parser = xml_parser_create();
+        $this->parser = $parser;
+        xml_parser_set_option($parser, XML_OPTION_CASE_FOLDING, 0);
+        xml_set_element_handler($parser, [$this, 'startElement'], [$this, 'endElement']);
+        if (!xml_parse($parser, $xmlString)) {
             throw new SchemaException(
                 sprintf(
                     'XML error: %s at line %d',
-                    xml_error_string(xml_get_error_code($this->parser)),
-                    xml_get_current_line_number($this->parser),
+                    xml_error_string(xml_get_error_code($parser)),
+                    xml_get_current_line_number($parser),
                 ),
             );
         }
