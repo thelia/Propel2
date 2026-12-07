@@ -414,7 +414,7 @@ class ObjectCollection extends Collection
      */
     public function search($element)
     {
-        $splHash = spl_object_hash($element);
+        $splHash = static::objectHash($element);
         if (isset($this->indexSplHash[$splHash])) {
             return $this->index[$this->indexSplHash[$splHash]];
         }
@@ -437,7 +437,7 @@ class ObjectCollection extends Collection
         foreach ($this->data as $idx => $value) {
             $hashCode = $this->getHashCode($value);
             $this->index[$hashCode] = $idx;
-            $this->indexSplHash[spl_object_hash($value)] = $hashCode;
+            $this->indexSplHash[static::objectHash($value)] = $hashCode;
         }
     }
 
@@ -450,7 +450,7 @@ class ObjectCollection extends Collection
     {
         if (isset($this->data[$offset])) {
             if (is_object($this->data[$offset])) {
-                unset($this->indexSplHash[spl_object_hash($this->data[$offset])]);
+                unset($this->indexSplHash[static::objectHash($this->data[$offset])]);
                 unset($this->index[$this->getHashCode($this->data[$offset])]);
             }
             unset($this->data[$offset]);
@@ -489,7 +489,7 @@ class ObjectCollection extends Collection
 
         $hashCode = $this->getHashCode($value);
         $this->index[$hashCode] = $pos;
-        $this->indexSplHash[spl_object_hash($value)] = $hashCode;
+        $this->indexSplHash[static::objectHash($value)] = $hashCode;
     }
 
     /**
@@ -514,15 +514,15 @@ class ObjectCollection extends Collection
             $pos = key($this->data);
 
             $this->index[$hashCode] = $pos;
-            $this->indexSplHash[spl_object_hash($value)] = $hashCode;
+            $this->indexSplHash[static::objectHash($value)] = $hashCode;
         } else {
             if (isset($this->data[$offset])) {
-                unset($this->indexSplHash[spl_object_hash($this->data[$offset])]);
+                unset($this->indexSplHash[static::objectHash($this->data[$offset])]);
                 unset($this->index[$this->getHashCode($this->data[$offset])]);
             }
 
             $this->index[$hashCode] = $offset;
-            $this->indexSplHash[spl_object_hash($value)] = $hashCode;
+            $this->indexSplHash[static::objectHash($value)] = $hashCode;
             $this->data[$offset] = $value;
         }
     }
@@ -536,11 +536,11 @@ class ObjectCollection extends Collection
             return parent::contains($element);
         }
 
-        return isset($this->indexSplHash[spl_object_hash($element)]) || isset($this->index[$this->getHashCode($element)]);
+        return isset($this->indexSplHash[static::objectHash($element)]) || isset($this->index[$this->getHashCode($element)]);
     }
 
     /**
-     * Returns the result of $object->hashCode() if available or uses spl_object_hash($object).
+     * Returns the result of $object->hashCode() if available or the one spl_object_hash($object) gives.
      *
      * @param mixed $object
      *
@@ -552,6 +552,18 @@ class ObjectCollection extends Collection
             return $object->hashCode();
         }
 
-        return spl_object_hash($object);
+        return static::objectHash($object);
+    }
+
+    /**
+     * What spl_object_hash() returns, which PHP 8.6 deprecates.
+     *
+     * @param object $object
+     *
+     * @return string
+     */
+    protected static function objectHash(object $object): string
+    {
+        return sprintf('%016x%016x', spl_object_id($object), 0);
     }
 }
