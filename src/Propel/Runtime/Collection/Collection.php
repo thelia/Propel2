@@ -725,7 +725,8 @@ class Collection implements ArrayAccess, IteratorAggregate, Countable, Serializa
      */
     public function hashCode(): string
     {
-        return spl_object_hash($this);
+        // What spl_object_hash() returns, which PHP 8.6 deprecates.
+        return sprintf('%016x%016x', spl_object_id($this), 0);
     }
 
     //<editor-fold desc="Legacy methods">
